@@ -62,146 +62,87 @@
         z-index: 1080; /* Asegura que esté sobre modales */
     }
 
-/* === AJUSTES RESPONSIVE PARA CELULAR === */
+/* =========================
+   📱 AJUSTES RESPONSIVE
+   ========================= */
 @media (max-width: 768px) {
   body {
     overflow-x: hidden;
   }
 
-  /* Contenedor principal */
-  .main-content, .content, .container, .container-fluid {
-    padding: 10px !important;
-    margin: 0 auto;
-    width: 100% !important;
-  }
-
-  /* Sidebar / Menú lateral */
+  /* Menú lateral: ocupa pantalla completa y se oculta */
   .sidebar {
     position: fixed;
-    left: 0;
     top: 0;
-    bottom: 0;
-    width: 200px !important;
+    left: 0;
     height: 100vh;
-    overflow-y: auto;
-    z-index: 1050;
-    transition: transform 0.3s ease;
+    width: 220px;
+    z-index: 1500;
+    background: #111827;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out;
   }
 
-  /* Permitir scroll si el menú es largo */
-  .sidebar::-webkit-scrollbar {
-    width: 6px;
-  }
-  .sidebar::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.3);
-    border-radius: 3px;
+  .sidebar.active {
+    transform: translateX(0);
   }
 
-  /* El contenido principal se mueve debajo del menú */
+  /* Botón de menú */
+  .menu-toggle {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 2000;
+    background: #111827;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 22px;
+    padding: 6px 12px;
+    cursor: pointer;
+    display: block;
+  }
+
+  /* Oculta el menú toggle en PC */
+  @media (min-width: 769px) {
+    .menu-toggle {
+      display: none;
+    }
+  }
+
+  /* Contenido principal ocupa toda la pantalla */
   .content {
     margin-left: 0 !important;
-    padding-top: 80px !important;
+    padding: 1rem;
   }
 
-  /* Títulos y textos más compactos */
-  h1, h2, h3, h4, h5 {
-    font-size: clamp(1.1rem, 4vw, 1.4rem) !important;
-  }
-  p, label, input, button, select, textarea {
-    font-size: clamp(0.9rem, 3.5vw, 1rem) !important;
+  /* Formularios adaptados */
+  form input, form select, form button {
+    width: 100% !important;
+    margin-bottom: 10px;
   }
 
-  /* Tablas que hacen scroll horizontal */
+  /* Tablas con scroll horizontal */
   table {
     display: block;
-    width: 100%;
     overflow-x: auto;
     white-space: nowrap;
   }
-  .table-responsive {
-    overflow-x: auto !important;
-  }
 
-  /* Formularios adaptables */
-  form {
-    width: 100%;
-  }
-  form .form-control, form select, form input, form button {
-    width: 100% !important;
-    margin-bottom: 8px;
-  }
-
-  /* Botones */
-  button, .btn {
-    width: 100%;
-    padding: 10px 12px;
-    font-size: 1rem;
-  }
-
-  /* Modales centrados correctamente */
+  /* Modales adaptados */
   .modal-dialog {
     max-width: 95% !important;
     margin: 10px auto !important;
   }
-
-  /* Cards */
-  .card {
-    margin-bottom: 15px;
-    border-radius: 12px;
-  }
-
-  /* Inputs dentro de grids o filas */
-  .row > * {
-    margin-bottom: 10px;
-  }
-
-  /* Evita desbordes */
-  * {
-    box-sizing: border-box;
-  }
 }
 
-/* === Botón hamburguesa y menú lateral en móviles === */
-.menu-toggle {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 2000;
-  background: #111827;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  font-size: 22px;
-  padding: 6px 12px;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.menu-toggle:hover {
-  background: #1e293b;
-}
-
-/* Estado oculto del menú lateral en móvil */
-@media (max-width: 768px) {
-  .sidebar {
-    transform: translateX(-100%);
-    position: fixed;
-    height: 100vh;
-    z-index: 1500;
-    transition: transform 0.3s ease;
-  }
-  .sidebar.active {
-    transform: translateX(0);
-  }
-  .content {
-    margin-left: 0 !important;
-  }
-}
 
 
   </style>
 </head>
 <body data-theme="light">
-    <button id="menuToggle" class="menu-toggle d-md-none">☰</button>
+   <button id="menuToggle" class="menu-toggle">☰</button>
+
 
 <div class="app-shell">
   <aside class="sidebar">
@@ -854,6 +795,15 @@ document.addEventListener('visibilitychange', () => {
         checkAndExpireAppointments();
     }
 });
+
+// ===== Menú responsive =====
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.querySelector('.sidebar');
+menuToggle.addEventListener('click', () => {
+  sidebar.classList.toggle('active');
+});
+
 </script>
+
 </body>
 </html>
