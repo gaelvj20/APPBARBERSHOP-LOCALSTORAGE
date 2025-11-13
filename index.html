@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BarberShop — App Local (Mejorada)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* Paleta */
+    :root{--bg:#ffffff;--card:#fafafa;--accent:#d52b2b;--accent-2:#0b5ed7;--muted:#6c757d;--glass: rgba(255,255,255,0.6); --status-complete: #198754; --status-cancel: #dc3545; --status-expired: #6c757d;}
+    [data-theme="dark"]{--bg:#0e0f12;--card:#121217;--glass: rgba(10,10,12,0.6);--muted:#9aa0a6; --status-complete: #28a745; --status-cancel: #e83e8c; --status-expired: #9aa0a6;}
+    body{background:linear-gradient(180deg,var(--bg),#f5f7fb);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;color:var(--muted)}
+    .app-shell{display:flex;min-height:100vh}
+    /* Sidebar */
+    .sidebar{width:260px;background:linear-gradient(180deg,var(--card),#fff);box-shadow:0 8px 30px rgba(2,6,23,0.08);padding:24px;border-right:1px solid rgba(0,0,0,0.04)}
+    [data-theme="dark"] .sidebar{background:linear-gradient(180deg,var(--card),#0b0b0d);border-right-color:rgba(255,255,255,0.03)}
+    .brand{font-weight:800;color:var(--accent);font-size:20px;letter-spacing:1px}
+    .subtitle{font-size:12px;color:var(--muted)}
+    .nav-btn{display:block;width:100%;text-align:left;border-radius:12px;padding:10px 12px;margin:8px 0;border:0;background:transparent;color:inherit}
+    .nav-btn:hover{background:linear-gradient(90deg, rgba(213,43,43,0.08), rgba(11,94,215,0.06));transform:translateX(6px)}
+    .logo-mark{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:inline-flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    /* Content */
+    .content{flex:1;padding:28px}
+    .top-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+    .card{border-radius:14px;background:var(--card);box-shadow:0 6px 20px rgba(20,20,50,0.04);padding:16px;border:1px solid rgba(0,0,0,0.04)}
+    [data-theme="dark"] .card{box-shadow:0 6px 20px rgba(0,0,0,0.6);border-color:rgba(255,255,255,0.03)}
+    h3.section-title{margin:0 0 8px 0}
+    /* Services list */
+    .service-card{transition:transform .22s cubic-bezier(.2,.9,.2,1), box-shadow .22s;cursor:pointer}
+    .service-card:hover{transform:translateY(-6px);box-shadow:0 18px 50px rgba(2,6,23,0.12)}
+    .service-price{font-weight:700;color:var(--accent-2)}
+    /* Buttons */
+    .btn-primary-custom{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:0;color:#fff;border-radius:10px;padding:10px 14px}
+    .btn-ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);border-radius:10px;padding:8px 12px}
+    /* Citas list */
+    .appointment{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;transition:background .18s, transform .15s}
+    .appointment:hover{background:linear-gradient(90deg, rgba(11,94,215,0.04), rgba(213,43,43,0.02));transform:translateX(4px)}
+    .time-badge{background:var(--accent-2);color:#fff;padding:6px 8px;border-radius:8px;font-weight:600}
+    /* Calendar mini */
+    .day-item{min-width:96px;border-radius:10px;padding:8px;text-align:center;cursor:pointer;transition:transform .15s, box-shadow .15s}
+    .day-item:hover{transform:translateY(-4px);box-shadow:0 10px 30px rgba(2,6,23,0.06)}
+    .day-count{font-size:12px;color:var(--muted)}
+    /* Responsive */
+    @media(max-width:900px){.sidebar{display:none}.content{padding:18px}}
+    /* Form touches */
+    input,select,textarea{border-radius:10px}
+    /* subtle animation for headings */
+    .fade-in{animation:fadein .45s both}
+    @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    
+    /* ESTADOS DE CITA */
+    .status-badge{font-weight:600; padding:4px 8px; border-radius:6px; font-size:12px; display:inline-block}
+    .status-complete{background-color:var(--status-complete); color:#fff}
+    .status-cancel{background-color:var(--status-cancel); color:#fff}
+    .status-expired{background-color:var(--status-expired); color:#fff}
+    
+    /* Toast Container para alertas */
+    #toastContainer {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        z-index: 1080; /* Asegura que esté sobre modales */
+    }
+  </style>
+</head>
+<body data-theme="light">
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="d-flex align-items-center gap-3">
+      <div class="logo-mark">GV</div>
+      <div>
+        <div class="brand">BARBERSHOP</div>
+        <div class="subtitle">App local · Guardado en navegador</div>
+      </div>
+    </div>
+
+    <hr>
+    <button class="nav-btn" data-target="citas">📅 Citas</button>
+    <button class="nav-btn" data-target="servicios">✂️ Servicios</button>
+    <button class="nav-btn" data-target="cobros">💵 Cobros</button>
+    <button class="nav-btn" data-target="reporte">📈 Reporte</button>
+    <button class="nav-btn" data-target="historial">📚 Historial</button> <button class="nav-btn" data-target="backup">🔁 Backup</button>
+
+    <div style="margin-top:18px">
+      <div class="d-flex align-items-center justify-content-between">
+        <small class="muted">Tema</small>
+        <div class="form-check form-switch">
+          <input id="toggleTheme" class="form-check-input" type="checkbox">
+        </div>
+      </div>
+      <button id="btnExport" class="btn btn-ghost mt-3 w-100">Exportar backup</button>
+      <label class="btn btn-ghost w-100 mt-2 text-start" style="cursor:pointer">Importar backup <input id="importFile" hidden type="file" accept="application/json"></label>
+      <button id="btnClear" class="btn btn-danger w-100 mt-2">Borrar todo</button>
+    </div>
+
+    <div style="position:absolute;bottom:20px;left:24px;right:24px;font-size:12px;color:var(--muted)">Versión local · Sin servidor · Guarda tu backup</div>
+  </aside>
+
+  <main class="content">
+    <div class="top-bar">
+      <div>
+        <h2 class="fade-in" style="margin:0">Panel barbería</h2>
+        <small class="muted">Administra citas, servicios y cobros</small>
+      </div>
+      <div class="d-flex gap-2 align-items-center">
+        <input id="quickSearch" class="form-control" placeholder="Buscar cita o cliente" style="width:260px;border-radius:12px">
+        <button class="btn btn-primary-custom" id="btnNewCita">+ Nueva cita</button>
+        <button class="btn btn-primary-custom" id="btnNewService">+ Servicio</button>
+      </div>
+    </div>
+
+    <div id="viewContainer">
+      <section id="citas" class="fade-in">
+        <div class="row g-3">
+          <div class="col-lg-7">
+            <div class="card mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div>
+                  <h3 class="section-title">Agenda</h3>
+                  <small class="muted">Citas del día <span id="agendaDateTxt"></span></small>
+                </div>
+                <input id="filterDate" type="date" class="form-control" style="width:180px;border-radius:10px">
+              </div>
+              <div id="listaCitas"></div>
+            </div>
+
+            <div class="card">
+              <h5>Calendario (próximos 14 días)</h5>
+              <div id="miniCalendar" class="d-flex gap-2 mt-3 flex-wrap"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-5">
+            <div class="card mb-3">
+              <h5>Citas pendientes</h5>
+              <div id="todasCitas" style="max-height:420px;overflow:auto"></div>
+            </div>
+
+            <div class="card">
+              <h5>Notificaciones</h5>
+              <p class="small muted">Activa notificaciones cuando crees/edites una cita para recibir un recordatorio 30 min antes (la pestaña debe estar abierta).</p>
+              <button id="btnNotifPerm" class="btn btn-ghost">Pedir permiso</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="servicios" class="d-none fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title">Servicios</h3>
+          <div class="muted">Edítalos o crea nuevos</div>
+        </div>
+        <div id="listaServicios" class="row g-3"></div>
+      </section>
+
+      <section id="cobros" class="d-none fade-in">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card">
+              <h5>Registrar cobro</h5>
+              <form id="formCobro" class="row g-2 align-items-center">
+                <div class="col-12">
+                  <label>Seleccionar cita (opcional)</label>
+                  <select id="cobroFromCita" class="form-select">
+                    <option value="manual">Cobro manual (sin cita)</option>
+                  </select>
+                </div>
+
+                <div class="col-12"><label>Descripción</label><input id="cobroDesc" class="form-control" placeholder="Descripción (ej: Corte - Juan)" required></div>
+
+                <div class="col-md-6"><label>Servicio</label><select id="cobroServicio" class="form-select"></select></div>
+                <div class="col-md-4"><label>Monto</label><input id="cobroMonto" type="number" step="0.01" class="form-control" placeholder="Monto" required></div>
+                <div class="col-md-2"><label>Método</label><select id="cobroMetodo" class="form-select"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option></select></div>
+                <div class="col-12"><button class="btn btn-primary-custom w-100" type="submit">Registrar pago</button></div>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card">
+              <h5>Historial de cobros</h5>
+              <div id="historialCobros" style="max-height:300px;overflow:auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+      
+      <section id="historial" class="d-none fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title">Historial de Citas</h3>
+          <button id="btnClearHistory" class="btn btn-sm btn-danger">🗑️ Vaciar historial</button>
+        </div>
+        <div class="card">
+          <div id="listaHistorial" style="max-height: 500px; overflow: auto;"></div>
+        </div>
+      </section>
+
+      <section id="reporte" class="d-none fade-in">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 class="section-title">Reporte diario</h3>
+          <input id="reportDate" type="date" class="form-control" style="width:200px;border-radius:10px">
+        </div>
+        <div class="card">
+          <h4>Ganancias: <span id="gananciasDia">$0.00</span></h4>
+          <div id="detalleGanancias" style="max-height:360px;overflow:auto"></div>
+        </div>
+      </section>
+
+      <section id="backup" class="d-none fade-in">
+        <div class="card">
+          <h3 class="section-title">Backup & Restauración</h3>
+          <p class="muted">Exporta o importa tus datos (archivo JSON). LocalStorage es local a este navegador.</p>
+          <div class="d-flex gap-2">
+            <button id="exportBtn" class="btn btn-primary-custom">Exportar JSON</button>
+            <label class="btn btn-ghost">Importar JSON <input id="fileImport" hidden type="file" accept="application/json"></label>
+            <button id="clearAll" class="btn btn-danger">Borrar todo</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+</div>
+
+<div class="modal fade" id="modalService" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form id="formService" class="p-3"><h5>Servicio</h5><input id="serviceId" hidden><div class="mb-2"><label>Nombre</label><input id="serviceName" class="form-control" required></div><div class="mb-2"><label>Precio</label><input id="servicePrice" type="number" step="0.01" class="form-control" required></div><div class="text-end"><button type="button" class="btn btn-ghost me-2" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary-custom">Guardar</button></div></form></div></div></div>
+
+<div class="modal fade" id="modalCita" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form id="formCita" class="p-3"><h5>Nueva cita</h5><input id="citaId" hidden><div class="mb-2"><label>Nombre</label><input id="citaNombre" class="form-control" required></div><div class="row g-2"><div class="col-6"><label>Fecha</label><input id="citaFecha" type="date" class="form-control" required></div><div class="col-6"><label>Hora</label><input id="citaHora" type="time" class="form-control" required></div></div><div class="mb-2 mt-2"><label>Servicio</label><select id="citaServicio" class="form-select"></select></div><div class="form-check mb-2"><input id="notifyMe" class="form-check-input" type="checkbox"><label class="form-check-label">Notificar 30 min antes</label></div><div class="text-end"><button type="button" class="btn btn-ghost me-2" data-bs-dismiss="modal">Cancelar</button><button class="btn btn-primary-custom">Guardar cita</button></div></form></div></div></div>
+
+<div id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+/* ====== Data keys y util ====== */
+const LS = {SERV:'barber_services', CITA:'barber_appointments', PAY:'barber_payments', HIST:'barber_history'};
+const uid = (p='id')=> p+Date.now()+Math.floor(Math.random()*999);
+const money = n => '$'+Number(n||0).toFixed(2);
+function load(key){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch(e){return []}}
+function save(key,data){localStorage.setItem(key,JSON.stringify(data))}
+// Estados
+const STATUS_PENDING = 'PENDIENTE';
+const STATUS_COMPLETED = 'COMPLETADA';
+const STATUS_CANCELED = 'CANCELADA';
+const STATUS_EXPIRED = 'EXPIRADA';
+
+/* Sistema de Alertas (Toasts) */
+function showToast(message, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const bgClass = type === 'success' ? 'bg-success' : (type === 'danger' ? 'bg-danger' : 'bg-info');
+    const toastHtml = `
+        <div class="toast align-items-center text-white ${bgClass} border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+            <div class="d-flex">
+                <div class="toast-body">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    `;
+    
+    container.insertAdjacentHTML('beforeend', toastHtml);
+    const toastEl = container.lastElementChild;
+    const toast = new bootstrap.Toast(toastEl);
+    toast.show();
+    
+    // Eliminar el toast del DOM después de que se oculte
+    toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+}
+
+
+/* Inicializa con ejemplos si vacío */
+if(!localStorage.getItem(LS.SERV)) save(LS.SERV, [{id:uid('s'),name:'Corte tradicional',price:220},{id:uid('s'),name:'Barba',price:120}]);
+if(!localStorage.getItem(LS.CITA)){
+  const today = new Date().toISOString().slice(0,10);
+  save(LS.CITA, [
+    {id:uid('c'),name:'Juan Pérez',date:today,time:'10:00',serviceId:load(LS.SERV)[0].id,notify:false,status:STATUS_PENDING},
+    {id:uid('c'),name:'Ana Gómez',date:today,time:'11:30',serviceId:load(LS.SERV)[1].id,notify:true,status:STATUS_PENDING}
+  ]);
+}
+if(!localStorage.getItem(LS.PAY)) save(LS.PAY, []);
+if(!localStorage.getItem(LS.HIST)) save(LS.HIST, []); 
+
+/* DOM */
+const views = ['citas','servicios','cobros','reporte','historial','backup']; 
+const navBtns = document.querySelectorAll('.nav-btn');
+const viewContainer = document.getElementById('viewContainer');
+const filterDate = document.getElementById('filterDate');
+const reportDate = document.getElementById('reportDate');
+const agendaDateTxt = document.getElementById('agendaDateTxt');
+
+navBtns.forEach(b=>b.addEventListener('click', ()=>{ showView(b.dataset.target); checkAndExpireAppointments(); })); 
+function showView(id){views.forEach(v=>document.getElementById(v).classList.add('d-none')); document.getElementById(id).classList.remove('d-none');}
+showView('citas');
+
+/* Theme */
+const toggleTheme = document.getElementById('toggleTheme');
+toggleTheme.addEventListener('change', ()=> document.body.setAttribute('data-theme', toggleTheme.checked? 'dark':'light'));
+
+/* Render servicios */
+function renderServicios(){ const lista = document.getElementById('listaServicios'); lista.innerHTML=''; const arr=load(LS.SERV);
+  arr.forEach(s=>{
+    const col = document.createElement('div'); col.className='col-md-4';
+    col.innerHTML = `<div class="card service-card p-3">
+      <div class="d-flex justify-content-between">
+        <div><div class="h6">${s.name}</div><div class="small muted">Duración: 30 min</div></div>
+        <div class="text-end"><div class="service-price">${money(s.price)}</div><div class="mt-2"><button class="btn btn-sm btn-ghost me-1" onclick="editService('${s.id}')">Editar</button><button class="btn btn-sm btn-danger" onclick="deleteService('${s.id}')">Borrar</button></div></div>
+      </div>
+    </div>`;
+    lista.appendChild(col);
+  });
+  const ssel = document.getElementById('citaServicio'); ssel.innerHTML=''; arr.forEach(s=> ssel.appendChild(new Option(s.name,s.id)));
+}
+
+window.editService = id => { 
+  const s = load(LS.SERV).find(x=>x.id===id); 
+  if(!s) return; 
+  document.getElementById('serviceId').value=s.id; 
+  document.getElementById('serviceName').value=s.name; 
+  document.getElementById('servicePrice').value=s.price; 
+  new bootstrap.Modal(document.getElementById('modalService')).show(); 
+}
+
+function deleteService(id){ 
+  if(!confirm('Borrar servicio?')) return; 
+  save(LS.SERV, load(LS.SERV).filter(s=>s.id!==id)); 
+  showToast('✂️ Servicio borrado correctamente.', 'danger');
+  renderAll(); 
+}
+
+/* Guardar servicio */
+document.getElementById('formService').addEventListener('submit', e=>{ 
+  e.preventDefault(); 
+  const id=document.getElementById('serviceId').value; 
+  const name=document.getElementById('serviceName').value.trim(); 
+  const price=parseFloat(document.getElementById('servicePrice').value); 
+  let arr=load(LS.SERV); 
+  
+  if(id) {
+    arr=arr.map(s=> s.id===id? {...s,name,price}:s); 
+    showToast('✂️ Servicio editado correctamente.', 'success');
+  } else {
+    arr.push({id:uid('s'),name,price});
+    showToast('✂️ Servicio creado correctamente.', 'success');
+  }
+  
+  save(LS.SERV,arr); 
+  document.getElementById('serviceId').value=''; 
+  new bootstrap.Modal(document.getElementById('modalService')).hide(); 
+  renderAll(); 
+});
+
+/* Citas */
+function hhmmToMin(h){ const [hh,mm]=h.split(':').map(Number); return hh*60+mm }
+function canSchedule(date,time,skipId=null){ const citas = load(LS.CITA).filter(c=>c.date===date && c.id!==skipId); const t = hhmmToMin(time); for(const c of citas){ if(Math.abs(hhmmToMin(c.time)-t) < 30) return false } return true }
+
+document.getElementById('btnNewCita').addEventListener('click', ()=>{ 
+  document.getElementById('formCita').reset(); 
+  document.getElementById('citaId').value=''; 
+  new bootstrap.Modal(document.getElementById('modalCita')).show(); 
+});
+
+document.getElementById('btnNewService').addEventListener('click', ()=>{ 
+  document.getElementById('formService').reset(); 
+  document.getElementById('serviceId').value=''; 
+  new bootstrap.Modal(document.getElementById('modalService')).show(); 
+});
+
+document.getElementById('formCita').addEventListener('submit', e=>{ 
+  e.preventDefault(); 
+  const id=document.getElementById('citaId').value; 
+  const name=document.getElementById('citaNombre').value.trim(); 
+  const date=document.getElementById('citaFecha').value; 
+  const time=document.getElementById('citaHora').value; 
+  const serviceId=document.getElementById('citaServicio').value; 
+  const notify=document.getElementById('notifyMe').checked; 
+  
+  if(!canSchedule(date,time,id||null)){ 
+    alert('No se puede agendar: debe haber al menos 30 minutos entre citas.'); 
+    return 
+  } 
+  
+  let arr=load(LS.CITA); 
+  if(id) {
+    arr=arr.map(c=> c.id===id? {...c,name,date,time,serviceId,notify}:c); 
+    showToast('📅 Cita editada correctamente.', 'success');
+  } else {
+    arr.push({id:uid('c'),name,date,time,serviceId,notify,status:STATUS_PENDING}); 
+    showToast('📅 Cita creada correctamente.', 'success');
+  }
+  
+  save(LS.CITA,arr); 
+  new bootstrap.Modal(document.getElementById('modalCita')).hide(); 
+  scheduleNotifications(); 
+  renderAll(); 
+});
+
+window.editCita = id => { 
+  const c = load(LS.CITA).find(x=>x.id===id); 
+  if(!c) return; 
+  document.getElementById('citaId').value=c.id; 
+  document.getElementById('citaNombre').value=c.name; 
+  document.getElementById('citaFecha').value=c.date; 
+  document.getElementById('citaHora').value=c.time; 
+  document.getElementById('citaServicio').value=c.serviceId; 
+  document.getElementById('notifyMe').checked = c.notify||false; 
+  new bootstrap.Modal(document.getElementById('modalCita')).show(); 
+}
+
+function deleteCita(id){ 
+  if(!confirm('Borrar cita?')) return; 
+  save(LS.CITA, load(LS.CITA).filter(c=>c.id!==id)); 
+  showToast('🗑️ Cita borrada (eliminada) permanentemente.', 'danger');
+  renderAll(); 
+}
+
+function cancelCita(id){ 
+  if(!confirm('¿Cancelar esta cita? Se moverá al historial.')) return;
+  const citas = load(LS.CITA);
+  const cita = citas.find(c=>c.id===id);
+  if(!cita) return;
+
+  const history = load(LS.HIST);
+  history.push({...cita, status: STATUS_CANCELED, historyDate: Date.now()});
+  save(LS.HIST, history);
+
+  save(LS.CITA, citas.filter(c=>c.id!==id));
+  showToast('❌ Cita cancelada y archivada en Historial.', 'danger');
+
+  renderAll();
+}
+window.cancelCita = cancelCita; 
+
+function renderCitas(selectedDate=null){ 
+  const citas = load(LS.CITA).sort((a,b)=> a.date+a.time > b.date+b.time ? 1:-1); 
+  const date = selectedDate || filterDate.value || new Date().toISOString().slice(0,10); 
+  agendaDateTxt.textContent = date; 
+  const day = citas.filter(c=> c.date===date); 
+  const lst = document.getElementById('listaCitas'); 
+  lst.innerHTML = day.length ? 
+    day.map(c=>{
+      const serviceName = (load(LS.SERV).find(s=>s.id===c.serviceId)||{name:'-' }).name;
+      return `<div class="appointment mb-2">
+        <div>
+          <div class="fw-bold">${c.name}</div>
+          <div class="muted small">${serviceName}</div>
+        </div>
+        <div class="text-end">
+          <div class="time-badge">${c.time}</div>
+          <div class="mt-2">
+            <button class="btn btn-sm btn-primary-custom me-1" onclick="cobrarDesdeCita('${c.id}')">Cobrar</button>
+            <button class="btn btn-sm btn-danger me-1" onclick="cancelCita('${c.id}')">Cancelar</button>
+            <button class="btn btn-sm btn-ghost" onclick="editCita('${c.id}')">Editar</button>
+          </div>
+        </div>
+      </div>`
+    }).join('') : 
+    '<div class="text-muted">No hay citas para este día</div>'; 
+    
+  const todas = document.getElementById('todasCitas'); 
+  todas.innerHTML = citas.length? citas.map(c=>`<div class="appointment mb-2"><div><strong>${c.name}</strong><div class="small muted">${c.date} · ${c.time}</div></div><div><button class="btn btn-sm btn-primary-custom me-1" onclick="cobrarDesdeCita('${c.id}')">Cobrar</button><button class="btn btn-sm btn-danger me-1" onclick="cancelCita('${c.id}')">Cancelar</button><button class="btn btn-sm btn-ghost" onclick="editCita('${c.id}')">Editar</button></div></div>`).join('') : '<div class="text-muted">Sin citas</div>'; 
+  renderMiniCalendar(); 
+}
+
+/* Cobros (mejorada) */
+function populateCobroSelectors(){ 
+  const select = document.getElementById('cobroFromCita'); select.innerHTML = '<option value="manual">Cobro manual (sin cita)</option>';
+  const citas = load(LS.CITA).filter(c=>c.status===STATUS_PENDING).sort((a,b)=> a.date+a.time > b.date+b.time ? 1:-1); 
+  citas.forEach(c=>{
+    const serv = load(LS.SERV).find(s=>s.id===c.serviceId) || {name:'-'};
+    const label = `${c.date} ${c.time} · ${c.name} — ${serv.name}`;
+    const opt = document.createElement('option'); opt.value = c.id; opt.text = label; select.appendChild(opt);
+  });
+  const ssel = document.getElementById('cobroServicio'); ssel.innerHTML=''; load(LS.SERV).forEach(s=> ssel.appendChild(new Option(s.name,s.id)));
+}
+
+function renderCobros(){ const pays = load(LS.PAY).sort((a,b)=> b.ts - a.ts); const el = document.getElementById('historialCobros'); el.innerHTML = pays.length? pays.map(p=>`<div class="d-flex justify-content-between py-2 border-bottom"><div><strong>${p.desc}</strong><div class="small muted">${new Date(p.ts).toLocaleString()}</div></div><div class="fw-bold">${money(p.amount)}<div class="small muted">${p.method}</div></div></div>`).join('') : '<div class="muted">Sin cobros</div>';
+  populateCobroSelectors(); }
+
+document.getElementById('cobroFromCita').addEventListener('change', ()=>{
+  const val = document.getElementById('cobroFromCita').value;
+  if(val==='manual'){
+    document.getElementById('cobroDesc').value = '';
+    document.getElementById('cobroMonto').value = '';
+    document.getElementById('cobroDesc').disabled = false;
+    document.getElementById('cobroMonto').disabled = false;
+  } else {
+    const c = load(LS.CITA).find(x=>x.id===val);
+    if(!c) return;
+    const serv = load(LS.SERV).find(s=>s.id===c.serviceId) || {name:'',price:0};
+    document.getElementById('cobroDesc').value = `${serv.name} - ${c.name}`;
+    document.getElementById('cobroServicio').value = serv.id || '';
+    document.getElementById('cobroMonto').value = serv.price || 0;
+    document.getElementById('cobroDesc').disabled = false;
+    document.getElementById('cobroMonto').disabled = false;
+  }
+});
+
+document.getElementById('cobroServicio').addEventListener('change', ()=>{
+  const sid = document.getElementById('cobroServicio').value;
+  const s = load(LS.SERV).find(x=>x.id===sid);
+  if(s) document.getElementById('cobroMonto').value = s.price;
+});
+
+document.getElementById('formCobro').addEventListener('submit', e=>{ 
+  e.preventDefault(); 
+  const desc=document.getElementById('cobroDesc').value.trim(); 
+  const amount=parseFloat(document.getElementById('cobroMonto').value); 
+  const method=document.getElementById('cobroMetodo').value; 
+  const fromCita=document.getElementById('cobroFromCita').value; 
+  
+  if(!desc || isNaN(amount)){ 
+    alert('Descripción y monto son requeridos'); 
+    return 
+  } 
+  
+  const arr=load(LS.PAY); 
+  arr.push({id:uid('pay'),desc,amount,method,ts:Date.now(),fromCita: fromCita==='manual'? null: fromCita}); 
+  save(LS.PAY,arr); 
+  
+  if(fromCita!=='manual'){
+    const citas = load(LS.CITA);
+    const cita = citas.find(c=>c.id===fromCita);
+    if(cita){
+      const history = load(LS.HIST);
+      history.push({...cita, status: STATUS_COMPLETED, historyDate: Date.now()});
+      save(LS.HIST, history);
+      save(LS.CITA, citas.filter(c=>c.id!==fromCita)); 
+    }
+    showToast(`✅ Pago de cita completado. $${amount.toFixed(2)}.`, 'success');
+  } else {
+    showToast(`💵 Cobro manual de $${amount.toFixed(2)} registrado.`, 'success');
+  }
+
+  document.getElementById('formCobro').reset(); 
+  populateCobroSelectors(); 
+  renderAll(); 
+});
+
+window.cobrarDesdeCita = id => { const c = load(LS.CITA).find(x=>x.id===id); if(!c) return; showView('cobros'); 
+  setTimeout(()=>{ populateCobroSelectors(); document.getElementById('cobroFromCita').value = id; document.getElementById('cobroFromCita').dispatchEvent(new Event('change')); 
+    document.getElementById('cobroMonto').focus(); }, 120);
+}
+
+/* Lógica de expiración (NUEVA) */
+function checkAndExpireAppointments() {
+    let citas = load(LS.CITA);
+    let history = load(LS.HIST);
+    const now = Date.now();
+    let hasChanged = false;
+
+    for (let i = citas.length - 1; i >= 0; i--) {
+        const c = citas[i];
+        if (c.status === STATUS_PENDING) {
+            const appointmentTime = new Date(c.date + 'T' + c.time + ':00').getTime();
+            const expirationTime = appointmentTime + (60 * 60 * 1000); 
+
+            if (now > expirationTime) {
+                history.push({ ...c, status: STATUS_EXPIRED, historyDate: now });
+                citas.splice(i, 1); 
+                hasChanged = true;
+                showToast(`⏰ Cita de ${c.name} ha Expirado y archivado.`, 'danger');
+            }
+        }
+    }
+
+    if (hasChanged) {
+        save(LS.CITA, citas);
+        save(LS.HIST, history);
+        renderAll();
+    }
+}
+
+function renderHistorial(){
+  const history = load(LS.HIST).sort((a,b)=> b.historyDate - a.historyDate);
+  const el = document.getElementById('listaHistorial');
+  
+  if(!history.length){
+    el.innerHTML = '<div class="muted p-3">El historial de citas está vacío.</div>';
+    return;
+  }
+
+  el.innerHTML = history.map(h=>{
+    const serviceName = (load(LS.SERV).find(s=>s.id===h.serviceId)||{name:'Servicio borrado'}).name;
+    let statusText = '';
+    let statusClass = '';
+
+    switch(h.status){
+      case STATUS_COMPLETED:
+        statusText = '✅ Completada';
+        statusClass = 'status-complete';
+        break;
+      case STATUS_CANCELED:
+        statusText = '❌ Cancelada';
+        statusClass = 'status-cancel';
+        break;
+      case STATUS_EXPIRED:
+        statusText = '⏰ Expirada';
+        statusClass = 'status-expired';
+        break;
+      default:
+        statusText = 'Desconocido';
+        statusClass = 'status-expired';
+    }
+    
+    return `<div class="d-flex justify-content-between py-2 border-bottom align-items-center">
+        <div>
+          <strong>${h.name}</strong> 
+          <span class="status-badge ${statusClass}">${statusText}</span>
+          <div class="small muted">${h.date} · ${h.time} · ${serviceName}</div>
+          <div class="small text-muted">Archivada: ${new Date(h.historyDate).toLocaleString()}</div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+document.getElementById('btnClearHistory').addEventListener('click', ()=>{
+  if(!confirm('¿Estás seguro de vaciar el historial de citas? Esta acción es irreversible.')) return;
+  save(LS.HIST, []);
+  showToast('🗑️ Historial de citas vaciado.', 'danger');
+  renderHistorial();
+});
+
+/* Reporte */
+function renderReporte(date=null){ const d = date || reportDate.value || new Date().toISOString().slice(0,10); reportDate.value = d; const pays = load(LS.PAY).filter(p=> new Date(p.ts).toISOString().slice(0,10) === d); const total = pays.reduce((s,p)=> s + Number(p.amount||0),0); document.getElementById('gananciasDia').textContent = money(total); document.getElementById('detalleGanancias').innerHTML = pays.length? pays.map(p=>`<div class="d-flex justify-content-between py-2 border-bottom"><div><strong>${p.desc}</strong><div class="small muted">${new Date(p.ts).toLocaleTimeString()} · ${p.method}</div></div><div class="fw-bold">${money(p.amount)}</div></div>`).join('') : '<div class="muted">No hay cobros</div>'; }
+
+/* Mini calendar */
+function renderMiniCalendar(){ const container = document.getElementById('miniCalendar'); container.innerHTML=''; const base=new Date(); for(let i=0;i<14;i++){ const d=new Date(base); d.setDate(base.getDate()+i); const iso=d.toISOString().slice(0,10); const count = load(LS.CITA).filter(c=>c.date===iso).length; const btn=document.createElement('div'); btn.className='day-item card p-2'; btn.innerHTML=`<div>${iso}</div><div class="day-count">${count} citas</div>`; btn.onclick = ()=>{ filterDate.value = iso; renderCitas(iso); showView('citas'); } ; container.appendChild(btn); } }
+
+/* Backup & Import (CORREGIDO) */
+document.getElementById('exportBtn').addEventListener('click', ()=>{ 
+  const dump = {services:load(LS.SERV),appointments:load(LS.CITA),payments:load(LS.PAY),history:load(LS.HIST)}; 
+  const blob = new Blob([JSON.stringify(dump,null,2)],{type:'application/json'}); 
+  const url = URL.createObjectURL(blob); 
+  const a=document.createElement('a'); 
+  a.href=url; 
+  a.download='barber-backup-'+new Date().toISOString().slice(0,10)+'.json'; 
+  document.body.appendChild(a); 
+  a.click(); 
+  a.remove(); 
+  URL.revokeObjectURL(url);
+  showToast('💾 Backup exportado correctamente.', 'success');
+});
+
+document.getElementById('fileImport').addEventListener('change', e=>{ 
+  const f=e.target.files[0]; 
+  if(!f) return; 
+  const r=new FileReader(); 
+  r.onload=()=>{ 
+    try{ 
+      const obj=JSON.parse(r.result); 
+      // Se usan los || [] para asegurar que si una clave falta en el JSON, se cargue un array vacío
+      save(LS.SERV,obj.services || []); 
+      save(LS.CITA,obj.appointments || []); 
+      save(LS.PAY,obj.payments || []); 
+      save(LS.HIST,obj.history || []); // CORRECCIÓN: Asegurar la clave 'history'
+
+      showToast('🔄 Backup importado y datos restaurados. Recargando...', 'info'); 
+      setTimeout(() => location.reload(), 1500); // Recarga para que se refleje completamente
+    }catch(err){ 
+      showToast('❌ Archivo de Backup inválido.', 'danger');
+    } 
+  }; 
+  r.readAsText(f); 
+});
+
+document.getElementById('btnExport').addEventListener('click', ()=> document.getElementById('exportBtn')?.click?.());
+document.getElementById('importFile')?.addEventListener('change', e=> document.getElementById('fileImport').files = e.target.files );
+
+document.getElementById('btnClear').addEventListener('click', ()=>{ 
+  if(!confirm('Borrar TODOS los datos de la app?')) return; 
+  localStorage.removeItem(LS.SERV); 
+  localStorage.removeItem(LS.CITA); 
+  localStorage.removeItem(LS.PAY); 
+  localStorage.removeItem(LS.HIST);
+  showToast('🔥 Todos los datos eliminados. Recargando...', 'danger');
+  setTimeout(() => location.reload(), 1500); 
+});
+
+document.getElementById('clearAll')?.addEventListener('click', ()=>{ 
+  if(!confirm('Borrar todo el localStorage de la app?')) return; 
+  localStorage.removeItem(LS.SERV); 
+  localStorage.removeItem(LS.CITA); 
+  localStorage.removeItem(LS.PAY); 
+  localStorage.removeItem(LS.HIST);
+  showToast('🔥 Todos los datos eliminados. Recargando...', 'danger');
+  setTimeout(() => location.reload(), 1500);
+});
+
+/* Search */
+document.getElementById('quickSearch').addEventListener('keyup', e=>{ const q=e.target.value.toLowerCase(); if(!q){ renderAll(); return } const citas=load(LS.CITA).filter(c=> c.name.toLowerCase().includes(q) || c.date.includes(q) || (load(LS.SERV).find(s=>s.id===c.serviceId)||{name:''}).name.toLowerCase().includes(q)); document.getElementById('todasCitas').innerHTML = citas.length? citas.map(c=>`<div class="appointment mb-2"><div><strong>${c.name}</strong><div class="small muted">${c.date} · ${c.time}</div></div><div><button class="btn btn-sm btn-primary-custom me-1" onclick="cobrarDesdeCita('${c.id}')">Cobrar</button><button class="btn btn-sm btn-danger me-1" onclick="cancelCita('${c.id}')">Cancelar</button><button class="btn btn-sm btn-ghost" onclick="editCita('${c.id}')">Editar</button></div></div>`).join('') : '<div class="muted">Sin resultados</div>' });
+
+/* Notifications */
+async function ensurePermission(){ if(!('Notification' in window)) return false; if(Notification.permission==='granted') return true; try{ const p = await Notification.requestPermission(); return p==='granted' }catch(e){return false} }
+let timers = [];
+function scheduleNotifications(){ timers.forEach(t=>clearTimeout(t)); timers=[]; const now=Date.now(); load(LS.CITA).forEach(c=>{ if(!c.notify || c.status!==STATUS_PENDING) return; 
+  const dt = new Date(c.date+'T'+c.time+':00').getTime(); const remind = dt - 30*60*1000; if(remind>now){ const delay = remind-now; const t = setTimeout(()=>{ ensurePermission().then(ok=>{ const serv = load(LS.SERV).find(s=>s.id===c.serviceId); const title = 'Recordatorio de cita'; const body = `${c.name} - ${serv?serv.name:''} a las ${c.time}`; if(ok) new Notification(title,{body}); else showToast(`🔔 ¡Recordatorio! ${body}`, 'info'); }); }, delay); timers.push(t); } }); }
+
+document.getElementById('btnNotifPerm').addEventListener('click', ()=> ensurePermission().then(ok=> {
+    showToast(ok? '✅ Permiso de notificaciones otorgado.':'🚫 Permiso de notificaciones denegado.', ok ? 'success' : 'danger');
+}));
+
+/* Inicial */
+function renderAll(){ 
+  checkAndExpireAppointments(); 
+  renderServicios(); 
+  renderCitas(); 
+  renderCobros(); 
+  renderReporte(); 
+  renderHistorial(); 
+}
+filterDate.value = new Date().toISOString().slice(0,10); reportDate.value = new Date().toISOString().slice(0,10); renderAll(); scheduleNotifications();
+filterDate.addEventListener('change', ()=> renderCitas(filterDate.value)); reportDate.addEventListener('change', ()=> renderReporte(reportDate.value));
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+        checkAndExpireAppointments();
+    }
+});
+</script>
+</body>
+</html>
