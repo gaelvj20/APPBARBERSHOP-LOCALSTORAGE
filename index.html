@@ -61,9 +61,148 @@
         right: 20px;
         z-index: 1080; /* Asegura que esté sobre modales */
     }
+
+/* === AJUSTES RESPONSIVE PARA CELULAR === */
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Contenedor principal */
+  .main-content, .content, .container, .container-fluid {
+    padding: 10px !important;
+    margin: 0 auto;
+    width: 100% !important;
+  }
+
+  /* Sidebar / Menú lateral */
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 200px !important;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 1050;
+    transition: transform 0.3s ease;
+  }
+
+  /* Permitir scroll si el menú es largo */
+  .sidebar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .sidebar::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+  }
+
+  /* El contenido principal se mueve debajo del menú */
+  .content {
+    margin-left: 0 !important;
+    padding-top: 80px !important;
+  }
+
+  /* Títulos y textos más compactos */
+  h1, h2, h3, h4, h5 {
+    font-size: clamp(1.1rem, 4vw, 1.4rem) !important;
+  }
+  p, label, input, button, select, textarea {
+    font-size: clamp(0.9rem, 3.5vw, 1rem) !important;
+  }
+
+  /* Tablas que hacen scroll horizontal */
+  table {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .table-responsive {
+    overflow-x: auto !important;
+  }
+
+  /* Formularios adaptables */
+  form {
+    width: 100%;
+  }
+  form .form-control, form select, form input, form button {
+    width: 100% !important;
+    margin-bottom: 8px;
+  }
+
+  /* Botones */
+  button, .btn {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 1rem;
+  }
+
+  /* Modales centrados correctamente */
+  .modal-dialog {
+    max-width: 95% !important;
+    margin: 10px auto !important;
+  }
+
+  /* Cards */
+  .card {
+    margin-bottom: 15px;
+    border-radius: 12px;
+  }
+
+  /* Inputs dentro de grids o filas */
+  .row > * {
+    margin-bottom: 10px;
+  }
+
+  /* Evita desbordes */
+  * {
+    box-sizing: border-box;
+  }
+}
+
+/* === Botón hamburguesa y menú lateral en móviles === */
+.menu-toggle {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 2000;
+  background: #111827;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-size: 22px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.menu-toggle:hover {
+  background: #1e293b;
+}
+
+/* Estado oculto del menú lateral en móvil */
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    position: fixed;
+    height: 100vh;
+    z-index: 1500;
+    transition: transform 0.3s ease;
+  }
+  .sidebar.active {
+    transform: translateX(0);
+  }
+  .content {
+    margin-left: 0 !important;
+  }
+}
+
+
   </style>
 </head>
 <body data-theme="light">
+    <button id="menuToggle" class="menu-toggle d-md-none">☰</button>
+
 <div class="app-shell">
   <aside class="sidebar">
     <div class="d-flex align-items-center gap-3">
